@@ -297,14 +297,9 @@ it('declares content sections manifest surfaces accurately', function (): void {
             'extends' => 'section configurator meta schemas',
         ])
         ->and(class_implements(ContentSectionsSchemaExtendersContribution::class))->toContain(ExtensionContribution::class)
-        ->and($routeContribution['routes'])->toBe([
-            'capell-content-sections.screenshot-fixtures.section-selector-modal',
-            'capell-content-sections.screenshot-fixtures.section-widget-gallery',
-        ])
+        ->and($routeContribution['routes'])->toBe(['capell-content-sections.fragments.show'])
         ->and($security['publicSurface']['routeNames'])->toBe([
             'GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)',
-            'GET /screenshot-fixtures/content-sections/section-selector-modal (capell-content-sections.screenshot-fixtures.section-selector-modal)',
-            'GET /screenshot-fixtures/content-sections/section-widget-gallery (capell-content-sections.screenshot-fixtures.section-widget-gallery)',
         ])
         ->and(Illuminate\Support\Facades\Route::getRoutes()->getByName('capell-content-sections.fragments.show'))->toBeInstanceOf(Route::class)
         ->and(class_implements(ContentSectionsRoutesContribution::class))->toContain(RegistersExtensionRoute::class)

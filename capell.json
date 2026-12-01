@@ -85,12 +85,7 @@
         {
             "type": "route",
             "class": "Capell\\ContentSections\\Manifest\\ContentSectionsRoutesContribution",
-            "routes": [
-                "capell-content-sections.screenshot-fixtures.section-selector-modal",
-                "capell-content-sections.screenshot-fixtures.section-widget-gallery"
-            ],
-            "prefix": "screenshot-fixtures/content-sections",
-            "middleware": ["web"]
+            "routes": ["capell-content-sections.fragments.show"]
         },
         {
             "type": "scheduled-job",
@@ -157,9 +152,7 @@
         "riskTier": "standard",
         "publicSurface": {
             "routeNames": [
-                "GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)",
-                "GET /screenshot-fixtures/content-sections/section-selector-modal (capell-content-sections.screenshot-fixtures.section-selector-modal)",
-                "GET /screenshot-fixtures/content-sections/section-widget-gallery (capell-content-sections.screenshot-fixtures.section-widget-gallery)"
+                "GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)"
             ],
             "auth": "public",
             "csrfExemptRoutes": [],
@@ -167,9 +160,7 @@
             "tokenizedRoutes": [],
             "webhookRoutes": [],
             "throttledRoutes": [
-                "GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)",
-                "GET /screenshot-fixtures/content-sections/section-selector-modal (capell-content-sections.screenshot-fixtures.section-selector-modal)",
-                "GET /screenshot-fixtures/content-sections/section-widget-gallery (capell-content-sections.screenshot-fixtures.section-widget-gallery)"
+                "GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)"
             ]
         },
         "throttles": {
@@ -177,9 +168,7 @@
                 "maxAttempts": 120,
                 "decaySeconds": 60,
                 "routes": [
-                    "GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)",
-                    "GET /screenshot-fixtures/content-sections/section-selector-modal (capell-content-sections.screenshot-fixtures.section-selector-modal)",
-                    "GET /screenshot-fixtures/content-sections/section-widget-gallery (capell-content-sections.screenshot-fixtures.section-widget-gallery)"
+                    "GET /_capell/content-sections/fragments/{reference} (capell-content-sections.fragments.show)"
                 ]
             }
         },

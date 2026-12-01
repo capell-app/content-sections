@@ -5,9 +5,9 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "441f2208301346ab8e90b8e06ecb9533195853b1",
+                "commit": "7ec42e68c16b9ebbe16ebd90e1e86af0ec78d199",
                 "providers": {
-                    "Providers/ContentSectionsServiceProvider.php": "6df0dbec207fd7dce3e9bf45f4d7f67d2f4ece2ff0a74c5ee2b4cf9191e79462",
+                    "Providers/ContentSectionsServiceProvider.php": "080096d643fb56d386ef23ccc1c547686f8fd6fbd36ec8bc1b7e5b8548ed7f13",
                     "Providers/MigrationMetadataServiceProvider.php": "b8d51e399137587851538a5914f9668d05899819b9e06bbd6284d0b6a48a443b"
                 },
                 "configure": null
@@ -270,8 +270,7 @@
                         "assets.section.model": "Capell\\ContentSections\\Models\\Section",
                         "fragments.cache_seconds": 1800,
                         "fragments.owner_aliases": [],
-                        "fragments.rate_limit_per_minute": 120,
-                        "screenshot_fixtures_enabled": false
+                        "fragments.rate_limit_per_minute": 120
                     }
                 },
                 "config-keys": [
@@ -284,8 +283,7 @@
                     "capell-content-sections.fragments",
                     "capell-content-sections.fragments.cache_seconds",
                     "capell-content-sections.fragments.owner_aliases",
-                    "capell-content-sections.fragments.rate_limit_per_minute",
-                    "capell-content-sections.screenshot_fixtures_enabled"
+                    "capell-content-sections.fragments.rate_limit_per_minute"
                 ],
                 "config-values": {
                     "app.providers": [
@@ -2947,32 +2945,6 @@
                                 "reference": ".*"
                             }
                         }
-                    ],
-                    [
-                        "capell-content-sections.screenshot-fixtures.section-selector-modal",
-                        "screenshot-fixtures/content-sections/section-selector-modal",
-                        ["GET", "HEAD"],
-                        ["throttle:capell-content-sections-fragment"],
-                        "Closure",
-                        {
-                            "as": "capell-content-sections.screenshot-fixtures.section-selector-modal",
-                            "domain": null,
-                            "prefix": "screenshot-fixtures/content-sections",
-                            "where": []
-                        }
-                    ],
-                    [
-                        "capell-content-sections.screenshot-fixtures.section-widget-gallery",
-                        "screenshot-fixtures/content-sections/section-widget-gallery",
-                        ["GET", "HEAD"],
-                        ["throttle:capell-content-sections-fragment"],
-                        "Closure",
-                        {
-                            "as": "capell-content-sections.screenshot-fixtures.section-widget-gallery",
-                            "domain": null,
-                            "prefix": "screenshot-fixtures/content-sections",
-                            "where": []
-                        }
                     ]
                 ],
                 "schedule": [
@@ -3018,8 +2990,7 @@
                         "assets.section.model": "Capell\\ContentSections\\Models\\Section",
                         "fragments.cache_seconds": 1800,
                         "fragments.owner_aliases": [],
-                        "fragments.rate_limit_per_minute": 120,
-                        "screenshot_fixtures_enabled": false
+                        "fragments.rate_limit_per_minute": 120
                     }
                 },
                 "config-keys": [
@@ -3032,8 +3003,7 @@
                     "capell-content-sections.fragments",
                     "capell-content-sections.fragments.cache_seconds",
                     "capell-content-sections.fragments.owner_aliases",
-                    "capell-content-sections.fragments.rate_limit_per_minute",
-                    "capell-content-sections.screenshot_fixtures_enabled"
+                    "capell-content-sections.fragments.rate_limit_per_minute"
                 ],
                 "config-values": {
                     "app.providers": [
@@ -3077,32 +3047,6 @@
                             "where": {
                                 "reference": ".*"
                             }
-                        }
-                    ],
-                    [
-                        "capell-content-sections.screenshot-fixtures.section-selector-modal",
-                        "screenshot-fixtures/content-sections/section-selector-modal",
-                        ["GET", "HEAD"],
-                        ["throttle:capell-content-sections-fragment"],
-                        "Closure",
-                        {
-                            "as": "capell-content-sections.screenshot-fixtures.section-selector-modal",
-                            "domain": null,
-                            "prefix": "screenshot-fixtures/content-sections",
-                            "where": []
-                        }
-                    ],
-                    [
-                        "capell-content-sections.screenshot-fixtures.section-widget-gallery",
-                        "screenshot-fixtures/content-sections/section-widget-gallery",
-                        ["GET", "HEAD"],
-                        ["throttle:capell-content-sections-fragment"],
-                        "Closure",
-                        {
-                            "as": "capell-content-sections.screenshot-fixtures.section-widget-gallery",
-                            "domain": null,
-                            "prefix": "screenshot-fixtures/content-sections",
-                            "where": []
                         }
                     ]
                 ],
