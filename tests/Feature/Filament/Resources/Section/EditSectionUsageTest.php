@@ -57,7 +57,8 @@ it('opens a usage breakdown listing the current destinations', function (): void
     livewire(EditSection::class, ['record' => $section->getRouteKey()])
         ->assertActionExists('reviewUses')
         ->mountAction('reviewUses')
-        ->assertSee('Contact page');
+        ->assertActionMounted('reviewUses')
+        ->assertMountedActionModalSee('Contact page');
 });
 
 it('names the current destinations in the unpublish confirmation', function (): void {
@@ -71,7 +72,8 @@ it('names the current destinations in the unpublish confirmation', function (): 
     Livewire::test(EditSection::class, ['record' => $section->getRouteKey()])
         ->assertSuccessful()
         ->mountAction('unpublish')
-        ->assertSee('Pricing page');
+        ->assertActionMounted('unpublish')
+        ->assertMountedActionModalSee('Pricing page');
 });
 
 it('names the current destinations in the delete confirmation', function (): void {
@@ -82,7 +84,8 @@ it('names the current destinations in the delete confirmation', function (): voi
     Livewire::test(EditSection::class, ['record' => $section->getRouteKey()])
         ->assertSuccessful()
         ->mountAction('delete')
-        ->assertSee('Careers page');
+        ->assertActionMounted('delete')
+        ->assertMountedActionModalSee('Careers page');
 });
 
 it('keeps computing usage for a trashed section, ready for the force-delete confirmation', function (): void {
@@ -113,20 +116,20 @@ it('shows fresh usage on each confirmation after the underlying reference change
     Livewire::test(EditSection::class, ['record' => $section->getRouteKey()])
         ->assertSuccessful()
         ->mountAction('delete')
-        ->assertSee('Old destination');
+        ->assertActionMounted('delete')
+        ->assertMountedActionModalSee('Old destination');
 
     $attachment->delete();
 
     // A fresh Livewire::test() call mirrors a real second request — the
     // component is rehydrated from scratch, so this proves the confirmation
     // recomputes rather than reusing a value cached from the first mount.
-    // (Not asserting the page overall no longer mentions "Old destination":
-    // the edit form's own linked-page selector legitimately preloads every
-    // page's name as selectable option data, unrelated to usage.)
     Livewire::test(EditSection::class, ['record' => $section->getRouteKey()])
         ->assertSuccessful()
         ->mountAction('delete')
-        ->assertSee(__('capell-content-sections::message.usage_none'));
+        ->assertActionMounted('delete')
+        ->assertMountedActionModalSee(__('capell-content-sections::message.usage_none'))
+        ->assertMountedActionModalDontSee('Old destination');
 });
 
 it('never carries incoming usage over to a replicated section', function (): void {

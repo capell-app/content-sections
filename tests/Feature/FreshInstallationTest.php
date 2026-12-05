@@ -15,6 +15,7 @@ use Capell\Core\Models\Blueprint;
 use Capell\Core\Support\BlueprintSubjectRegistry;
 use Capell\Core\Support\Manifest\ManifestLoader;
 use Capell\Core\Support\Manifest\ManifestValidator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Override;
 
@@ -30,10 +31,7 @@ final class FreshInstallationTest extends ContentSectionsTestCase
         $this->assertFalse($package->isInstalled());
         $this->assertNull(resolve(BlueprintSubjectRegistry::class)->descriptorOrNull('section'));
         $this->assertSame(0, Blueprint::query()->where('type', 'section')->count());
-        $this->artisan('migrate', [
-            '--path' => dirname(__DIR__, 2) . '/database/migrations',
-            '--realpath' => true,
-        ])->assertSuccessful();
+        $this->assertTrue(DB::connection()->getPdo()->inTransaction(), 'Section fixture migrations must preserve the test transaction.');
         // Only migration orchestration is doubled: the isolated schema exists,
         // while the real installer still owns subject registration and lifecycle order.
         $this->assertTrue(Schema::hasTable('sections'));
@@ -55,6 +53,16 @@ final class FreshInstallationTest extends ContentSectionsTestCase
         InstallPackageAction::run($package);
         $this->assertSame($ids, Blueprint::query()->where('type', 'section')->orderBy('key')->pluck('id', 'key')->all());
         $this->assertSame('page', $page->refresh()->getRawOriginal('type'));
+    }
+
+    /** @return list<string> */
+    #[Override]
+    protected function dependencyMigrationSourceFiles(): array
+    {
+        // The installer starts uninstalled, but its schema fixture must precede RefreshDatabase's transaction.
+        $files = glob(dirname(__DIR__, 2) . '/database/migrations/*.php') ?: [];
+
+        return [...parent::dependencyMigrationSourceFiles(), ...$files];
     }
 
     #[Override]
