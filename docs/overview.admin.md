@@ -17,7 +17,7 @@ Content Sections lets you design reusable, publishable content once and select i
 
 ## Where to find it
 
-Go to **Content > Sections** in the admin to build and manage sections. Select them from supported content surfaces while editing a page.
+Go to **Website > Sections** in the admin to build and manage sections. Select them from supported content surfaces while editing a page.
 
 ## Good to know
 

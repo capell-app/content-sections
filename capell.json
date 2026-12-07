@@ -44,6 +44,7 @@
     "contributes": [
         {
             "type": "admin-resource",
+            "label": "Sections",
             "class": "Capell\\ContentSections\\Manifest\\ContentSectionsPackageContribution",
             "resourceClass": "Capell\\ContentSections\\Filament\\Resources\\Sections\\SectionResource",
             "group": "Section"
@@ -109,6 +110,9 @@
             "middleware": ["throttle:capell-content-sections-fragment"]
         }
     ],
+    "uninstall": {
+        "dataBehaviour": "keeps"
+    },
     "database": {
         "migrations": true,
         "settings": false,

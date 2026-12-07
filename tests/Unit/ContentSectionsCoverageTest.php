@@ -281,6 +281,7 @@ it('declares content sections manifest surfaces accurately', function (): void {
         ->and($contributionTraceability['deferredContributions'])->toBe([])
         ->and($contributions->all())->toContain([
             'type' => 'admin-resource',
+            'label' => 'Sections',
             'class' => ContentSectionsPackageContribution::class,
             'resourceClass' => SectionResource::class,
             'group' => 'Section',
