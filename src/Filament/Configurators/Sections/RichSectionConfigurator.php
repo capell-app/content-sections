@@ -70,7 +70,7 @@ abstract class RichSectionConfigurator extends DefaultSectionConfigurator
                             ...($configurator->getOperation() !== 'create' ? $this->detailsSchema($configurator) : []),
                             ...$this->settingsSchema($configurator),
                         ]),
-                    ...($configurator->getOperation() !== 'edit' ? [PublishSchema::make($configurator)] : []),
+                    ...$this->createPublishPanel($configurator),
                 ]),
         ];
     }

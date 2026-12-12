@@ -42,6 +42,7 @@ return [
     'public_action_payload_area_help' => 'Optional. Legen Sie dies fest, wenn die öffentliche Aktion den Access-Gate-Request-Handler verwendet.',
     'public_action_redirect_url' => 'Weiterleitungs-URL',
     'price' => 'Preis',
+    'publish_on_hint' => 'Leer lassen, um beim Veröffentlichen live zu gehen. Zum Planen zuerst als Entwurf speichern, dann ein Datum wählen.',
     'question' => 'Frage',
     'questions' => 'Fragen',
     'related_contents' => 'Verwandte Inhalte',

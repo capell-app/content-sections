@@ -7,6 +7,7 @@ use Capell\ContentSections\Filament\Resources\Sections\Pages\ListSections;
 use Capell\ContentSections\Models\Section;
 use Capell\Core\Models\Blueprint;
 use Capell\Core\Models\Language;
+use Capell\Core\Models\Page;
 use Capell\Core\Models\Site;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
 use Illuminate\Database\Eloquent\Factories\Sequence;
@@ -68,6 +69,35 @@ test('can search sections', function (): void {
         ->assertCountTableRecords($sections->where('name', $name)->count())
         ->assertCanSeeTableRecords($sections->where('name', $name))
         ->assertCanNotSeeTableRecords($sections->where('name', '!=', $name));
+});
+
+test('shows each section by its readable title, with its name and linked page as secondary details', function (): void {
+    $language = Language::factory()->create();
+    $page = Page::factory()->withTranslations()->create(['name' => 'About us']);
+    $titled = Section::factory()
+        ->withTranslations($language, ['title' => '<b>About</b> hero banner'])
+        ->create([
+            'name' => 'about-hero',
+            'meta' => ['linked_pageable_id' => $page->getKey(), 'linked_pageable_type' => $page->getMorphClass()],
+        ]);
+    $untitled = Section::factory()->create(['name' => 'footer-strip']);
+
+    $html = livewire(ListSections::class)
+        ->assertSuccessful()
+        ->assertCanSeeTableRecords([$titled, $untitled])
+        ->html();
+
+    $text = trim((string) preg_replace('/\s+/', ' ', strip_tags($html)));
+    $titlePosition = mb_strpos($text, 'About hero banner');
+    $namePosition = mb_strpos($text, 'about-hero');
+
+    expect($titlePosition)->toBeInt()
+        ->and($namePosition)->toBeInt()
+        ->and($titlePosition < $namePosition)->toBeTrue()
+        ->and($html)->toContain('data-capell-section-page-chip')
+        ->and($text)->toContain('About us')
+        ->and($text)->toContain('footer-strip')
+        ->and($html)->not->toContain('<b>About');
 });
 
 test('can sort sections', function (): void {

@@ -9,6 +9,9 @@ use Capell\Admin\Enums\NavigationGroupEnum;
 use Capell\Admin\Filament\Concerns\HasConfiguredForm;
 use Capell\Admin\Filament\Concerns\HasConfiguredTable;
 use Capell\Admin\Filament\Concerns\HasNavigationBadge;
+use Capell\Admin\Filament\ListKit\Contracts\DeclaresListKit;
+use Capell\Admin\Filament\ListKit\ListKitChart;
+use Capell\Admin\Filament\ListKit\ListKitTile;
 use Capell\ContentSections\Enums\ConfiguratorTypeEnum;
 use Capell\ContentSections\Enums\LayoutTypeEnum;
 use Capell\ContentSections\Filament\Resources\Sections\Pages\CreateSection;
@@ -21,6 +24,7 @@ use Capell\ContentSections\Filament\Resources\Sections\Widgets\SectionAlertsWidg
 use Capell\ContentSections\Models\Section;
 use Capell\ContentSections\Providers\ContentSectionsServiceProvider;
 use Capell\ContentSections\Support\SectionSiteScope;
+use Capell\ContentSections\Support\SectionUsageScope;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\TableName;
 use Filament\Resources\Resource;
@@ -34,7 +38,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
 use Override;
 
-class SectionResource extends Resource
+class SectionResource extends Resource implements DeclaresListKit
 {
     use HasConfiguredForm;
     use HasConfiguredTable;
@@ -84,6 +88,54 @@ class SectionResource extends Resource
             ]),
             TableName::resolve('sections') . '.site_id',
         );
+    }
+
+    /**
+     * The sections the list shows: deleted sections stay hidden until the trashed filter is used.
+     *
+     * @return Builder<Section>
+     */
+    #[Override]
+    public static function listKitQuery(): Builder
+    {
+        /** @var Builder<Section> */
+        return static::getEloquentQuery()
+            ->setEagerLoads([])
+            ->whereNull(TableName::resolve('sections') . '.deleted_at');
+    }
+
+    #[Override]
+    public static function listKitTiles(): array
+    {
+        $tiles = [
+            ListKitTile::make('all')
+                ->label(__('capell-content-sections::table.all_sections'))
+                ->icon('heroicon-o-rectangle-group'),
+            ListKitTile::make('draft')
+                ->label(__('capell-content-sections::table.drafts'))
+                ->icon('heroicon-o-pencil-square')
+                ->color('info')
+                ->query(fn (Builder $query): Builder => SectionsTable::applyDraftFilter($query))
+                ->filters(['publish_status' => ['value' => 'draft']]),
+        ];
+
+        // Usage is counted only where the actor can see it, so only an actor who sees every site gets a true unused count.
+        if (SectionUsageScope::isGlobalActor()) {
+            $tiles[] = ListKitTile::make('unused')
+                ->label(__('capell-content-sections::table.unused'))
+                ->icon('heroicon-o-archive-box')
+                ->color('warning')
+                ->query(fn (Builder $query): Builder => SectionsTable::applyUnusedFilter($query))
+                ->filters(['unused' => ['isActive' => true]]);
+        }
+
+        return $tiles;
+    }
+
+    #[Override]
+    public static function listKitChart(): ?ListKitChart
+    {
+        return null;
     }
 
     #[Override]
@@ -136,7 +188,7 @@ class SectionResource extends Resource
     #[Override]
     public static function getNavigationGroup(): NavigationGroupEnum
     {
-        return NavigationGroupEnum::Website;
+        return NavigationGroupEnum::Design;
     }
 
     #[Override]

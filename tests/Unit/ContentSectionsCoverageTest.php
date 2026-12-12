@@ -508,7 +508,7 @@ it('declares section resource metadata', function (): void {
         ->and(SectionResource::getResourceType())->toBe(ConfiguratorTypeEnum::Section)
         ->and(SectionResource::shouldRegisterNavigation())->toBeTrue()
         ->and(SectionResource::getGloballySearchableAttributes())->toBe(['name', 'translations.title'])
-        ->and(SectionResource::getNavigationGroup())->toBe(NavigationGroupEnum::Website)
+        ->and(SectionResource::getNavigationGroup())->toBe(NavigationGroupEnum::Design)
         ->and(SectionResource::getNavigationParentItem())->toBeNull()
         ->and(SectionResource::getNavigationLabel())->toBeString()
         ->and(SectionResource::getModelLabel())->toBeString()

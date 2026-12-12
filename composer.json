@@ -9,7 +9,7 @@
         "cms"
     ],
     "homepage": "https://github.com/capell-app/content-sections",
-    "license": "proprietary",
+    "license": "MIT",
     "authors": [
         {
             "name": "Howdu",
@@ -19,9 +19,9 @@
     ],
     "require": {
         "php": "^8.4",
-        "capell-app/admin": "^1.0.78",
+        "capell-app/admin": "^1.0.92",
         "capell-app/block-library": "^1.0",
-        "capell-app/core": "^1.0.87",
+        "capell-app/core": "^1.0.89",
         "capell-app/frontend": "^1.0.70",
         "capell-app/layout-builder": "^1.0.50",
         "capell-app/theme-foundation": "^1.0"

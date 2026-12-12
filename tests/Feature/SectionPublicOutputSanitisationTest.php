@@ -15,6 +15,7 @@ use Capell\LayoutBuilder\Data\PublicLayoutWidgetData;
 use Capell\LayoutBuilder\Models\Widget;
 use Capell\LayoutBuilder\Models\WidgetAsset;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Illuminate\Contracts\Auth\Authenticatable;
 
 uses(CreatesAdminUser::class);
 
@@ -25,6 +26,7 @@ function placeSectionAndBuildPublicGraph(
     string $key,
     string $content,
     array $meta = [],
+    ?Authenticatable $visitor = null,
 ): PublicLayoutWidgetData {
     $language = Language::factory()->create();
     $site = Site::factory()->create(['language_id' => $language->id]);
@@ -52,6 +54,11 @@ function placeSectionAndBuildPublicGraph(
     $page = Page::factory()->site($site)->layout($layout)->withTranslations($language)->create();
 
     WidgetAsset::factory()->widget($widget)->asset($section)->create(['order' => 1]);
+
+    // Sign in after seeding: creating a page as a signed-in non-publisher needs review.
+    if ($visitor instanceof Authenticatable) {
+        test()->actingAs($visitor);
+    }
 
     $graph = BuildPublicLayoutGraphAction::run($layout, $page, $language, includeHtml: true);
 
@@ -102,12 +109,13 @@ it('does not emit script markup in the rendered anonymous section html', functio
 it('keeps authenticated non-admin public payloads free of authoring markers and unsafe html', function (): void {
     $user = test()->createUser(['email' => 'frontend-visitor@example.test']);
 
-    test()->actingAs($user);
+    throw_unless($user instanceof Authenticatable, RuntimeException::class, 'Expected an authenticatable visitor.');
 
     $widgetData = placeSectionAndBuildPublicGraph(
         'hero',
         '<p>Visitor-safe body</p><script>window.__xss=1</script>',
         ['alignment' => 'center'],
+        $user,
     );
 
     $payload = json_encode($widgetData->data, JSON_THROW_ON_ERROR);

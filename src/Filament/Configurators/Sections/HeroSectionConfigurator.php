@@ -114,7 +114,7 @@ class HeroSectionConfigurator extends DefaultSectionConfigurator
                             ...($configurator->getOperation() !== 'create' ? DetailsSchema::make($configurator) : []),
                             ...SettingsSchema::make($configurator),
                         ]),
-                    ...($configurator->getOperation() !== 'edit' ? [PublishSchema::make($configurator)] : []),
+                    ...$this->createPublishPanel($configurator),
                 ]),
         ];
     }

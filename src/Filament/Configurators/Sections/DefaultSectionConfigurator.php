@@ -11,6 +11,7 @@ use Capell\Admin\Filament\Components\Forms\FixedWidthSidebar;
 use Capell\Admin\Filament\Components\Forms\IconPicker;
 use Capell\Admin\Filament\Components\Forms\MediaLibraryFileUpload;
 use Capell\Admin\Filament\Components\Forms\PageSelect;
+use Capell\Admin\Filament\Components\Forms\PublishDatesGrid;
 use Capell\Admin\Filament\Components\Forms\PublishSchema;
 use Capell\Admin\Filament\Concerns\HasConfigurator;
 use Capell\Admin\Filament\Livewire\PublishStatusPanel;
@@ -128,7 +129,28 @@ class DefaultSectionConfigurator implements ConfiguratorInterface
                             ...($configurator->getOperation() !== 'create' ? DetailsSchema::make($configurator) : []),
                             ...SettingsSchema::make($configurator),
                         ]),
-                    ...($configurator->getOperation() !== 'edit' ? [PublishSchema::make($configurator)] : []),
+                    ...$this->createPublishPanel($configurator),
+                ]),
+        ];
+    }
+
+    /**
+     * The Publish panel for a new section: one date with a one-line hint. Edit shows the
+     * shared publish status panel instead, which needs a saved record.
+     *
+     * @return array<int, Section>
+     */
+    protected function createPublishPanel(Schema $configurator): array
+    {
+        if ($configurator->getOperation() === 'edit') {
+            return [];
+        }
+
+        return [
+            Section::make(__('capell-admin::form.publish_setup'))
+                ->schema([
+                    PublishDatesGrid::getVisibleFromField()
+                        ->helperText(__('capell-content-sections::form.publish_on_hint')),
                 ]),
         ];
     }

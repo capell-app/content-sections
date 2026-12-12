@@ -169,7 +169,7 @@ it('renders comparison columns rows and highlighted column state', function (): 
     renderSectionForDomAssertions('comparison')
         ->assertContainsElement('section.section-comparison table')
         ->assertContainsElement('section.section-comparison thead th', ['text' => 'Growth'])
-        ->assertContainsElement('section.section-comparison thead th', ['class' => 'bg-slate-950 text-white', 'text' => 'Growth'])
+        ->assertContainsElement('section.section-comparison thead th', ['class' => 'bg-[var(--capell-block-accent,light-dark(#1c1917,#fafaf9))] text-[var(--capell-block-accent-ink,light-dark(#fff,#1c1917))]', 'text' => 'Growth'])
         ->assertContainsElement('section.section-comparison tbody th', ['text' => 'Reusable sections'])
         ->assertContainsElement('section.section-comparison td', ['text' => 'Unlimited']);
 });
@@ -233,7 +233,8 @@ it('renders feature cards with links', function (): void {
 
 it('renders hero as a centered feature section', function (): void {
     renderSectionForDomAssertions('hero')
-        ->assertContainsElement('section.section-hero.text-center')
+        ->assertContainsElement('section.section-hero', ['data-hero-layout' => 'centered'])
+        ->assertContainsElement('section.section-hero > div.text-center')
         ->assertContainsElement('section.section-hero h1', ['text' => 'Hero section'])
         ->assertContainsElement('section.section-hero div', ['text' => 'Reusable hero content section.']);
 });
@@ -249,7 +250,7 @@ it('renders logo links in the configured grid', function (): void {
 
 it('renders pricing plans with features actions and highlighted plan state', function (): void {
     renderSectionForDomAssertions('pricing')
-        ->assertContainsElement('section.section-pricing article', ['class' => 'border-slate-950 shadow-lg', 'text' => 'Scale'])
+        ->assertContainsElement('section.section-pricing article', ['class' => 'border-[var(--capell-block-accent,light-dark(#1c1917,#fafaf9))] shadow-lg', 'text' => 'Scale'])
         ->assertContainsElement('section.section-pricing p', ['text' => '$149 /mo'])
         ->assertContainsElement('section.section-pricing li', ['text' => 'Priority support'])
         ->assertContainsElement('section.section-pricing a', ['href' => '#', 'text' => 'Choose Scale']);

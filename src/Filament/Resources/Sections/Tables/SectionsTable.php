@@ -15,6 +15,7 @@ use Capell\Admin\Filament\Components\Tables\Columns\MediaLibraryImageColumn;
 use Capell\Admin\Filament\Components\Tables\Columns\Page\PageNameColumn;
 use Capell\Admin\Filament\Components\Tables\Columns\SiteColumn;
 use Capell\Admin\Filament\Contracts\TableConfigurator;
+use Capell\Admin\Filament\ListKit\ListKit;
 use Capell\Admin\Support\AdminSurfaceLookup;
 use Capell\Admin\Support\MediaScope;
 use Capell\ContentSections\Actions\BuildSectionUsageSummaryAction;
@@ -66,7 +67,7 @@ class SectionsTable implements TableConfigurator
     #[Override]
     public static function configure(Table $table): Table
     {
-        return $table
+        return ListKit::collapsibleFilters($table)
             ->modifyQueryUsing(
                 fn (Builder $query): Builder => $query
                     ->tap(fn (Builder $query): Builder => SectionSiteScope::applyForCurrentActor($query, TableName::resolve('sections') . '.site_id'))
@@ -96,11 +97,6 @@ class SectionsTable implements TableConfigurator
             ->filters(static::getTableFilters())
             ->emptyStateHeading(__('capell-content-sections::table.sections_empty_heading'))
             ->emptyStateDescription(__('capell-content-sections::table.sections_empty_description'))
-            ->filtersFormWidth('4xl')
-            ->filtersFormColumns([
-                'sm' => 2,
-                'lg' => 3,
-            ])
             ->columnManagerColumns(3)
             ->recordActions([
                 EditAction::make('edit'),
@@ -143,6 +139,38 @@ class SectionsTable implements TableConfigurator
             $livewire instanceof ListRecords => $livewire->activeTab,
             default => $livewire->getTableFilterState('filter')['site_id'] ?? null,
         };
+    }
+
+    /**
+     * Sections saved as a draft and not yet published.
+     *
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
+     */
+    public static function applyDraftFilter(Builder $query): Builder
+    {
+        /** @var Builder<Model> $drafts */
+        $drafts = $query->scopes('draft');
+
+        return $drafts;
+    }
+
+    /**
+     * Sections that the "Used in" column counts as not used: no attachment and no placed widget.
+     *
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
+     */
+    public static function applyUnusedFilter(Builder $query): Builder
+    {
+        /** @var Builder<Section> $sections */
+        $sections = $query;
+
+        return $query
+            /** @phpstan-ignore-next-line Eloquent accepts a query builder as a subquery column; its stubs do not say so. */
+            ->where(self::attachmentUsageCountSubquery($sections), '=', 0)
+            /** @phpstan-ignore-next-line Same subquery column. */
+            ->where(self::widgetUsageCountSubquery($sections), '=', 0);
     }
 
     /**
@@ -196,13 +224,13 @@ class SectionsTable implements TableConfigurator
             MediaLibraryImageColumn::make('image')
                 ->label(__('capell-admin::table.image'))
                 ->collection('image')
-                ->toggleable(),
+                ->toggleable(isToggledHiddenByDefault: true),
             TextColumn::make('children_count')
                 ->label(__('capell-content-sections::table.children'))
                 ->alignCenter()
                 ->numeric()
                 ->sortable()
-                ->toggleable()
+                ->toggleable(isToggledHiddenByDefault: true)
                 ->color('primary')
                 ->url(function (Section $record, int $state): ?string {
                     if ($state === 0) {
@@ -223,7 +251,7 @@ class SectionsTable implements TableConfigurator
                 ->alignCenter()
                 ->numeric()
                 ->sortable()
-                ->toggleable()
+                ->toggleable(isToggledHiddenByDefault: true)
                 ->separator('')
                 ->formatStateUsing(fn (Section $record): int => (int) $record->assets_count),
             SiteColumn::make('site.name')
@@ -357,13 +385,21 @@ class SectionsTable implements TableConfigurator
                     'published' => __('capell-admin::generic.published'),
                     'unpublished' => __('capell-admin::generic.unpublished'),
                     'expired' => __('capell-admin::generic.expired'),
+                    'draft' => __('capell-content-sections::table.drafts'),
                 ])
                 ->query(fn (Builder $query, array $state): Builder => match ($state['value'] ?? null) {
+                    'draft' => self::applyDraftFilter($query),
                     'published' => $query->publishedDate(),
                     'unpublished' => $query->pending(),
                     'expired' => $query->expired(),
                     default => $query,
                 }),
+
+            Filter::make('unused')
+                ->label(__('capell-content-sections::table.unused'))
+                ->toggle()
+                ->visible(SectionUsageScope::isGlobalActor(...))
+                ->query(self::applyUnusedFilter(...)),
 
             TrashedFilter::make(),
         ];

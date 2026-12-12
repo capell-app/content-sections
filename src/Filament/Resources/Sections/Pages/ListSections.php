@@ -6,6 +6,8 @@ namespace Capell\ContentSections\Filament\Resources\Sections\Pages;
 
 use Capell\Admin\Filament\Concerns\ApplySearchRelationsTable;
 use Capell\Admin\Filament\Concerns\HasSiteTableFilterTabs;
+use Capell\Admin\Filament\ListKit\Contracts\DeclaresListKit;
+use Capell\Admin\Filament\ListKit\ListKit;
 use Capell\Admin\Support\AdminSurfaceLookup;
 use Capell\ContentSections\Enums\ResourceEnum;
 use Capell\ContentSections\Filament\Actions\CreateContentAction;
@@ -33,12 +35,27 @@ class ListSections extends ListRecords
     }
 
     #[Override]
+    public function getHeaderWidgetsColumns(): int|array
+    {
+        return 1;
+    }
+
+    #[Override]
     protected function getActions(): array
     {
         return [
             CreateContentAction::make('create')
                 ->redirectAfterCreate(),
         ];
+    }
+
+    #[Override]
+    protected function getHeaderWidgets(): array
+    {
+        /** @var class-string<DeclaresListKit&\Filament\Resources\Resource> $resource */
+        $resource = static::getResource();
+
+        return ListKit::headerWidgets($resource);
     }
 
     protected function getSearchRelationColumns(): array

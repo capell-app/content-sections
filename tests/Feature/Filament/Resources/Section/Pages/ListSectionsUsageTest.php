@@ -9,6 +9,7 @@ use Capell\Core\Models\AssetAttachment;
 use Capell\Core\Models\Page;
 use Capell\LayoutBuilder\Database\Factories\WidgetAssetFactory;
 use Capell\Tests\Support\Concerns\CreatesAdminUser;
+use Filament\Tables\Columns\Column;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
 
@@ -54,7 +55,7 @@ it('shows the combined attachment and widget usage count in the index', function
 it('still labels the outgoing assets column as content the section contains', function (): void {
     livewire(ListSections::class)
         ->assertSuccessful()
-        ->assertSee(__('capell-content-sections::table.assets'));
+        ->assertTableColumnExists('assets_count', fn (Column $column): bool => $column->getLabel() === __('capell-content-sections::table.assets'));
 });
 
 it('keeps the used-in column to a single bounded query regardless of row or usage count', function (): void {

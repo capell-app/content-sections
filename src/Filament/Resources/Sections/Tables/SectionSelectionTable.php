@@ -33,7 +33,9 @@ class SectionSelectionTable implements TableConfigurator
                 return $model::query()
                     ->tap(fn (Builder $query): Builder => SectionSiteScope::applyForCurrentActor($query, TableName::resolve('sections') . '.site_id'))
                     ->with([
+                        'ancestors',
                         'blueprint',
+                        'linkedPage',
                         'site',
                         'translation.language',
                         'translations.language',

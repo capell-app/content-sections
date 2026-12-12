@@ -9,6 +9,8 @@ use Capell\ContentSections\Actions\GetDefaultLanguageIdAction;
 use Capell\ContentSections\Enums\ResourceEnum;
 use Capell\ContentSections\Filament\Resources\Sections\Tables\SectionSelectionTable;
 use Capell\ContentSections\Models\Section;
+use Capell\ContentSections\Support\SectionSiteScope;
+use Capell\Core\Support\TableName;
 use Illuminate\Contracts\Database\Eloquent\Builder as BuilderContract;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Locked;
@@ -55,11 +57,17 @@ class SectionAssets extends AbstractAssets
         /* @var class-string<\Capell\ContentSections\Models\Section> $model */
         $model = Section::class;
 
+        // ContentNameColumn reads the ancestors, linked page and child count of every row it shows.
         return $model::with([
+            'ancestors',
             'blueprint',
+            'linkedPage',
             'site',
             'translations.language',
         ])
+            ->withCount('children')
+            // The picker replaces the selection table's own query, so it applies the site scope itself, as that table does.
+            ->tap(fn (Builder $query): Builder => SectionSiteScope::applyForCurrentActor($query, TableName::resolve('sections') . '.site_id'))
             ->when(
                 $this->existingRecords,
                 fn (Builder $query) => $query->whereNotIn('id', $this->existingRecords),

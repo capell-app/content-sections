@@ -74,7 +74,7 @@ it('contributes section assets to public layout widget payloads', function (): v
     );
     $json = json_encode($payload, JSON_THROW_ON_ERROR);
     expect($json)->toContain('Hero Copy', 'Hero summary')
-        ->not->toContain('capell-block-library::', 'capell-content-sections::');
+        ->not->toContain('capell-block-library::')->not->toContain('capell-content-sections::');
     expect($sectionPayload['html'])->toContain('Hero Copy', 'Hero summary');
 });
 
